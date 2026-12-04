@@ -1,0 +1,8 @@
+{
+  "name": "image-game",
+  "version": "1.0.0",
+  "description": "이미지 닮은꼴 게임",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
