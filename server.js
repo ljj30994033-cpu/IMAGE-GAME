@@ -4,6 +4,7 @@ const http = require('http');
 const TITLE1 = '서귀포 꿈꾸는 교회', TITLE2 = '이미지 게임'; // 제목 두 줄
 const TEAMS = ['천지팀', '창조팀'];
 const TOTALS = [5, 10, 15, 20]; // 진행자가 고를 수 있는 문항 수
+const REVEAL_MS = (+process.env.REVEAL_SEC || 10) * 1000; // 정답 공개 후 다음 문제로 자동 이동까지 시간(초)
 const CREDIT_IMG = 'data:image/jpeg;base64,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'; // 화면 구석 크레딧 이미지
 // 이미지 목록: [이모지, 문장] 형식. 자유롭게 추가/수정하세요 (최소 4개 이상)
 const POOL = [
@@ -73,15 +74,23 @@ function deal(round, asker, used) {
   const opts = [sec, ...others].sort(() => Math.random() - 0.5);
   return { phase: 'pick', round, asker, target: '', allIn: false, opts, secret: opts.indexOf(sec), used: [...used, sec] };
 }
-let autoTimer = null;
+let autoTimer = null, nextTimer = null;
 const needed = () => { const on = new Set(conns.values()); return Object.keys(players).filter(p => p !== S.asker && on.has(p)); };
 const allAnswered = () => { const r = needed(); return r.length > 0 && r.every(p => ans[p] !== undefined); };
 function doReveal() {
   clearTimeout(autoTimer); autoTimer = null;
   for (const [pid, c] of Object.entries(ans)) if (c === S.secret && players[pid]) players[pid].score++;
-  S.phase = 'reveal'; S.allIn = false;
+  S.phase = 'reveal'; S.allIn = false; S.nextAt = Date.now() + REVEAL_MS;
+  clearTimeout(nextTimer);
+  nextTimer = setTimeout(() => { nextTimer = null; if (S.phase === 'reveal') { advance(); broadcast(); } }, REVEAL_MS);
 }
-// 접속 중인 참가자(출제자 제외) 전원이 선택하면 2초 뒤 자동 공개
+// 다음 문제로 (진행자 버튼 또는 자동)
+function advance() {
+  clearTimeout(nextTimer); nextTimer = null;
+  S = S.round >= S.total ? { ...S, phase: 'end', nextAt: 0 } : { ...S, ...deal(S.round + 1, S.target, S.used || []), nextAt: 0 };
+  ans = {};
+}
+// 접속 중인 참가자(출제자 제외) 전원이 선택하면 1초 뒤 자동 공개
 function maybeAuto() {
   if (S.phase !== 'guess') return;
   if (allAnswered()) {
@@ -90,7 +99,7 @@ function maybeAuto() {
       autoTimer = null;
       if (S.phase === 'guess' && allAnswered()) doReveal(); else S.allIn = false;
       broadcast();
-    }, 2000);
+    }, 1000);
   } else S.allIn = false;
 }
 function view(id) {
@@ -99,7 +108,7 @@ function view(id) {
   if (S.asker !== id && !rev) delete s.secret; // 정답은 출제자/공개 후에만 전송
   const ok = rev ? Object.entries(ans).filter(([, c]) => c === S.secret).map(([p]) => players[p] && players[p].name) : [];
   const online = [...conns.values()];
-  return { s, me: id, players: Object.values(players), n: Object.keys(ans).length, need: needed().length, mine: ans[id], ok, hostOnline: online.includes(S.host) };
+  return { s, me: id, players: Object.values(players), n: Object.keys(ans).length, need: needed().length, mine: ans[id], ok, hostOnline: online.includes(S.host), left: S.phase === 'reveal' && S.nextAt ? Math.max(0, Math.ceil((S.nextAt - Date.now()) / 1000)) : 0 };
 }
 function broadcast() { for (const [res, id] of conns) res.write('data: ' + JSON.stringify(view(id)) + '\n\n'); }
 
@@ -119,9 +128,7 @@ function act(id, a, v) {
   else if (a === 'pick' && S.phase === 'pick' && S.asker === id && players[v] && v !== id) { S.target = v; S.phase = 'guess'; S.allIn = false; ans = {}; }
   else if (a === 'ans' && S.phase === 'guess' && id !== S.asker && v >= 0 && v < 4) { ans[id] = +v; maybeAuto(); }
   else if (a === 'reveal' && h && S.phase === 'guess') doReveal();
-  else if (a === 'next' && h && S.phase === 'reveal') {
-    S = S.round >= S.total ? { ...S, phase: 'end' } : { ...S, ...deal(S.round + 1, S.target, S.used || []) }; ans = {};
-  }
+  else if (a === 'next' && h && S.phase === 'reveal') advance();
   else if (a === 'again' && h && S.phase === 'end') {
     for (const q of Object.values(players)) q.score = 0;
     S = { phase: 'lobby', host: id, round: 0, g: Date.now(), total: S.total }; ans = {};
@@ -168,7 +175,9 @@ var id=ls('ig_id')||('p'+Math.random().toString(36).slice(2,10));ls('ig_id',id);
 var draft=ls('ig_n')||'',team=ls('ig_t')||'';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function act(a,v){fetch('/act',{method:'POST',body:JSON.stringify({id:id,a:a,v:v})})}
-var es=new EventSource('/e?id='+id);es.onmessage=function(e){V=JSON.parse(e.data);render()};
+var es=new EventSource('/e?id='+id);var dl=0;es.onmessage=function(e){V=JSON.parse(e.data);dl=Date.now()+V.left*1000;render()};
+function cdText(){var n=Math.max(0,Math.ceil((dl-Date.now())/1000));return '⏱ '+n+'초 뒤 '+(V.s.round>=V.s.total?'최종 결과로':'다음 문제로')+' 자동으로 넘어갑니다'}
+setInterval(function(){var c=document.getElementById('cd');if(c&&V)c.textContent=cdText()},250);
 var pl={};
 function nm(i){return esc(pl[i]?pl[i].name:'?')}
 function hd(big){return '<h1 class="ttl'+(big?' bg':'')+'">'+(big?'<span class="dc">✨ 🌿 ✨</span>':'')+'<span class="l1">'+TITLE[0]+'</span><span class="l2">'+TITLE[1]+'</span></h1>'}
@@ -206,7 +215,7 @@ function render(){
     if(s.allIn)h+='<p style="text-align:center">✅ 전원 선택 완료! 곧 정답을 공개합니다…</p>';
     if(host)h+='<button class="b" data-a="reveal">지금 바로 정답 공개 ('+V.n+'/'+V.need+')</button>'}
   else if(s.phase==='reveal'){var o2=POOL[s.opts[s.secret]];
-    h+='<div class="c"><p>정답</p><div class="big">'+o2.e+'</div><h2>'+o2.n+'</h2><p>맞춘 사람: '+(V.ok.map(esc).join(', ')||'없음')+'</p><p>다음 출제자는 <b>'+nm(s.target)+'</b>님!</p></div>'+board();
+    h+='<div class="c"><p>정답</p><div class="big">'+o2.e+'</div><h2>'+o2.n+'</h2><p>맞춘 사람: '+(V.ok.map(esc).join(', ')||'없음')+'</p><p>다음 출제자는 <b>'+nm(s.target)+'</b>님!</p></div>'+board()+'<p id="cd" style="text-align:center;color:var(--mut)">'+cdText()+'</p>';
     if(host)h+='<button class="b" data-a="next">'+(s.round>=s.total?'최종 결과 보기':'다음 문제')+'</button>'}
   else{var t=tt(),w=t[TEAMS[0]]===t[TEAMS[1]]?'무승부!':(t[TEAMS[0]]>t[TEAMS[1]]?TEAMS[0]:TEAMS[1])+' 승리!';
     h+='<div class="c"><h2>🏆 최종 결과</h2><h2>'+w+'</h2></div>'+board();if(host)h+='<button class="b" data-a="again">새 게임 (점수 초기화)</button>'}
