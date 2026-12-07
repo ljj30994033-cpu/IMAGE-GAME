@@ -1,7 +1,7 @@
 // 서귀포 꿈꾸는 교회 이미지 게임 - 로그인 없이 휴대폰 브라우저로 참여하는 서버 (외부 패키지 불필요)
 // 실행: node server.js  →  http://<서버주소>:3000
 const http = require('http');
-const TITLE = '서귀포 꿈꾸는 교회 이미지 게임';
+const TITLE1 = '서귀포 꿈꾸는 교회', TITLE2 = '이미지 게임'; // 제목 두 줄
 const TEAMS = ['천지팀', '창조팀'];
 const TOTALS = [5, 10, 15, 20]; // 진행자가 고를 수 있는 문항 수
 const CREDIT_IMG = 'data:image/jpeg;base64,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'; // 화면 구석 크레딧 이미지
@@ -131,12 +131,12 @@ function act(id, a, v) {
 
 const HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>서귀포 꿈꾸는 교회 이미지 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4ef;--fg:#1f1d1a;--card:#fff;--mut:#6b665e;--ac:#3b6fd4;--acf:#fff;--bd:#e2ded5;--t0:#2f6fd0;--t1:#d4682f;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#181816;--fg:#f0ede6;--card:#242421;--mut:#a39e93;--ac:#6d96ea;--acf:#10131a;--bd:#38362f;--t0:#4f8ae6;--t1:#e8844c}}
+:root{--bg:#f6f4ef;--bg2:#fff0d9;--fg:#1f1d1a;--card:#fff;--mut:#6b665e;--ac:#3b6fd4;--acf:#fff;--bd:#e2ded5;--t0:#2f6fd0;--t1:#d4682f;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#181816;--bg2:#2a2218;--fg:#f0ede6;--card:#242421;--mut:#a39e93;--ac:#6d96ea;--acf:#10131a;--bd:#38362f;--t0:#4f8ae6;--t1:#e8844c}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 #app{max-width:480px;margin:0 auto;padding:12px 12px 40px}.top{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);padding:4px 4px 10px}
-.ttl{text-align:center;margin:6px 0 10px;font-size:17px}.ttl.bg{font-size:24px;margin:22px 0 18px;line-height:1.3}
 .c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;text-align:center}
 .c h2{margin:4px 0}.c h3{margin:0 0 8px;text-align:left}.c p{margin:6px 0;color:var(--mut)}.big{font-size:84px;line-height:1.1}
 .b{display:block;width:100%;padding:14px;margin-top:8px;border:0;border-radius:12px;background:var(--ac);color:var(--acf);font:600 16px inherit;font-family:inherit}.b:disabled{opacity:.4}
@@ -152,6 +152,15 @@ input{width:100%;padding:12px;font:inherit;border:1px solid var(--bd);border-rad
 .tm{flex:1;border-radius:12px;padding:6px 8px;text-align:center;color:#fff;display:flex;justify-content:space-between;align-items:center}.tm b{font-size:22px}
 .cr{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:4px;font-size:10px;color:var(--mut);opacity:.5;pointer-events:none}.cr img{height:20px;width:auto;border-radius:4px}
 .tm.t0{background:var(--t0)}.tm.t1{background:var(--t1)}.p0{color:var(--t0)}.p1{color:var(--t1)}.pt{font-size:12px;margin-right:4px}
+body{background:linear-gradient(180deg,var(--bg2),var(--bg) 55%) fixed}
+h1,h2,h3,.b,.o,.tag,.tm{font-family:'Jua','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:400}
+.c{box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.b{background:linear-gradient(135deg,var(--ac),var(--t0));box-shadow:0 3px 8px rgba(0,0,0,.15);font-size:17px}
+.ttl{text-align:center;margin:8px 0 12px;line-height:1.2}
+.ttl .l1{display:block;font-size:15px;letter-spacing:1px;color:var(--t1)}
+.ttl .l2{display:block;font-size:24px;background:linear-gradient(90deg,var(--t0),var(--t1));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ttl .dc{display:block;font-size:14px;letter-spacing:6px;margin-bottom:4px}
+.ttl.bg{margin:26px 0 22px}.ttl.bg .l1{font-size:22px}.ttl.bg .l2{font-size:44px}
 </style></head><body><div id="app"></div><div class="cr"><span>Creative by Jerry</span><img src="__CREDIT__" alt=""></div><script>
 var POOL=__POOL__,TEAMS=__TEAMS__,TOTALS=__TOTALS__,TITLE=__TITLE__,V=null;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -162,7 +171,7 @@ function act(a,v){fetch('/act',{method:'POST',body:JSON.stringify({id:id,a:a,v:v
 var es=new EventSource('/e?id='+id);es.onmessage=function(e){V=JSON.parse(e.data);render()};
 var pl={};
 function nm(i){return esc(pl[i]?pl[i].name:'?')}
-function hd(big){return '<h1 class="ttl'+(big?' bg':'')+'">'+TITLE+'</h1>'}
+function hd(big){return '<h1 class="ttl'+(big?' bg':'')+'">'+(big?'<span class="dc">✨ 🌿 ✨</span>':'')+'<span class="l1">'+TITLE[0]+'</span><span class="l2">'+TITLE[1]+'</span></h1>'}
 function tt(){var t={};TEAMS.forEach(function(x){t[x]=0});V.players.forEach(function(p){if(t[p.team]!==undefined)t[p.team]+=p.score});return t}
 function strip(){var t=tt();return '<div class="ts">'+TEAMS.map(function(x,i){return '<div class="tm t'+i+'"><span>'+x+'</span><b>'+t[x]+'</b></div>'}).join('<span class="vs">:</span>')+'</div>'}
 function pt(p){return '<span class="pt p'+TEAMS.indexOf(p.team)+'">'+esc(p.team.slice(0,2))+'</span>'}
@@ -197,14 +206,14 @@ function render(){
     if(s.allIn)h+='<p style="text-align:center">✅ 전원 선택 완료! 곧 정답을 공개합니다…</p>';
     if(host)h+='<button class="b" data-a="reveal">지금 바로 정답 공개 ('+V.n+'/'+V.need+')</button>'}
   else if(s.phase==='reveal'){var o2=POOL[s.opts[s.secret]];
-    h+='<div class="c"><p>정답</p><div class="big">'+o2.e+'</div><h2>'+o2.n+'</h2><p>맞춘 사람: '+(V.ok.map(esc).join(', ')||'없음')+'</p><p>🎤 출제자 '+nm(s.asker)+'님과 맞춘 분이 '+nm(s.target)+'님을 고른 이유를 말해 주세요.<br>다음 출제자는 <b>'+nm(s.target)+'</b>님!</p></div>'+board();
+    h+='<div class="c"><p>정답</p><div class="big">'+o2.e+'</div><h2>'+o2.n+'</h2><p>맞춘 사람: '+(V.ok.map(esc).join(', ')||'없음')+'</p><p>다음 출제자는 <b>'+nm(s.target)+'</b>님!</p></div>'+board();
     if(host)h+='<button class="b" data-a="next">'+(s.round>=s.total?'최종 결과 보기':'다음 문제')+'</button>'}
   else{var t=tt(),w=t[TEAMS[0]]===t[TEAMS[1]]?'무승부!':(t[TEAMS[0]]>t[TEAMS[1]]?TEAMS[0]:TEAMS[1])+' 승리!';
     h+='<div class="c"><h2>🏆 최종 결과</h2><h2>'+w+'</h2></div>'+board();if(host)h+='<button class="b" data-a="again">새 게임 (점수 초기화)</button>'}
   el.innerHTML=h}
 </script></body></html>`
   .replace('__POOL__', JSON.stringify(POOL)).replace('__TEAMS__', JSON.stringify(TEAMS))
-  .replace('__TOTALS__', JSON.stringify(TOTALS)).replace('__TITLE__', JSON.stringify(TITLE)).replace('__CREDIT__', CREDIT_IMG);
+  .replace('__TOTALS__', JSON.stringify(TOTALS)).replace('__TITLE__', JSON.stringify([TITLE1, TITLE2])).replace('__CREDIT__', CREDIT_IMG);
 
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
